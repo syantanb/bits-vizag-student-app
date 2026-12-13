@@ -1,6 +1,6 @@
 # BITS Vizag Student App
 
-<img src="docs/mark.svg" width="72" alt="Student app icon">
+<img src="docs/app-logo.png" width="96" height="96" alt="BITS Vizag Student App logo">
 
 **1.2.1 · Android 7.0+ · Independent student project**
 
