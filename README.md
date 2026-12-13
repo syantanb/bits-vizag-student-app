@@ -1,10 +1,10 @@
 # BITS Vizag Student App
 
-<img src="docs/app-logo.png" width="96" height="96" alt="BITS Vizag Student App logo">
+<img src="docs/bits-vizag-crest.png" width="96" height="96" alt="Official BITS Vizag crest">
 
 **1.2.1 · Android 7.0+ · Independent student project**
 
-Read your own college ECAP records on Android. The project is independently maintained and has no college endorsement. The college name identifies the portal served. Artwork is original to this distribution.
+Read your own college ECAP records on Android. The project is independently maintained and has no college endorsement. The college name identifies the portal served.
 
 > **Unencrypted login.** ECAP uses HTTP. People on the network may read or change passwords, session traffic and records. The app cannot authenticate the server over HTTP. Skip sign-in if you cannot accept that risk.
 

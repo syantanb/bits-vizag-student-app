@@ -4,4 +4,4 @@
 - AndroidX, Compose, WorkManager, Guava listenablefuture, Kotlin, kotlinx.coroutines and JetBrains annotations are distributed under [Apache License 2.0](app/src/main/res/raw/apache_license.txt). The Gradle wrapper is distributed under the same license. The wrapper distribution and dependencies are fetched separately during builds.
 - JUnit and the test runner are development tools. They are excluded from the production app.
 
-The app icon, coastal illustration and synthetic screenshots in this repository are prepared for this distribution. No official crest, campus photograph or portal capture is included. Institution names belong to their respective holders. No endorsement is implied.
+The app icon, coastal illustration and synthetic screenshots in this repository are prepared for this distribution. The website and README use the [official BITS Vizag crest](https://www.bitsvizag.edu.in/bits.png) with permission. The crest and institution names belong to their respective holders. No endorsement is implied.
