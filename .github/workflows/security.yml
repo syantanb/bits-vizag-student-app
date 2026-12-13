@@ -12,7 +12,7 @@ permissions:
   contents: read
 jobs:
   secrets:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -27,7 +27,7 @@ jobs:
           ./gitleaks git --redact=100 --log-opts=--all "$GITHUB_WORKSPACE"
   dependencies:
     if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -37,7 +37,7 @@ jobs:
           fail-on-severity: high
   android:
     needs: secrets
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -49,7 +49,7 @@ jobs:
       - name: Install SDK and verify Gradle wrapper
         run: |
           echo '2db75c40782f5e8ba1fc278a5574bab070adccb2d21ca5a6e5ed840888448046  gradle/wrapper/gradle-wrapper.jar' | sha256sum -c -
-          sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'build-tools;35.0.0'
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'build-tools;35.0.0'
           echo "$ANDROID_HOME/build-tools/36.0.0" >> "$GITHUB_PATH"
       - run: ./gradlew --no-daemon testDebugUnitTest testReleaseUnitTest lintRelease assembleRelease bundleRelease :app:releaseInventory
       - run: python3 tools/check.py app/build/outputs/apk/release/app-release-unsigned.apk
@@ -70,6 +70,7 @@ jobs:
     needs: secrets
     if: github.event_name != 'pull_request'
     strategy:
+      fail-fast: false
       matrix:
         include:
           - language: java-kotlin
@@ -79,7 +80,7 @@ jobs:
     permissions:
       contents: read
       security-events: write
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -94,7 +95,7 @@ jobs:
           build-mode: ${{ matrix.mode }}
       - if: matrix.mode == 'manual'
         run: |
-          sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;35.0.0'
           ./gradlew --no-daemon --no-build-cache assembleRelease
       - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3
         with:
