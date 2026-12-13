@@ -2,17 +2,21 @@
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const fs=require('node:fs')
-const script=fs.readFileSync('app/src/main/assets/ecap.js','utf8')
+const production=fs.readFileSync('app/src/main/assets/ecap.js','utf8')
 ;(async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM})
  try {
   const page=await browser.newPage()
-  const origin='http://115.245.45.2'
+  const origin='http://127.0.0.1:8877'
+  // Keep Chrome's synthetic navigation local. Only the in-memory fixture gets this origin.
+  const script=production.replace("const origin = 'http://115.245.45.2'", "const origin = '"+origin+"'")
+  assert.notEqual(script,production)
   const url=origin+'/ecap/Default.aspx'
   // All network traffic is intercepted, including any form POST.
   await page.route('**/*',route=>route.request().url()===url && route.request().method()==='GET' ?
     route.fulfill({body:'<form method="post"><input id="txtId2"><input type="password" id="txtPwd2"><button id="imgBtn2">Go</button></form><input id="txtPwd1">',contentType:'text/html'}):route.abort())
   await page.goto(url)
+  assert.equal((await page.evaluate(production+"('login',{})")).error,'origin')
   const call=(op='snapshot',args={})=>page.evaluate(script+'('+JSON.stringify(op)+','+JSON.stringify(args)+')')
   assert.equal((await call()).login,true)
   for (const [selector,attr,value] of [['form','action','/outside'],['form','action','https://example.invalid/'],['#imgBtn2','formaction','/elsewhere'],['#imgBtn2','formmethod','get']]) {
