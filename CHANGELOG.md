@@ -3,6 +3,7 @@
 ## 1.2.2 · build 5
 
 - Uses the official BITS Vizag crest in the Android launcher and app header, matching the website and GitHub preview.
+- Restores the campus photograph on the sign-in screen and dashboard.
 
 ## 1.2.1 · build 4
 
