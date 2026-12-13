@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A student-built Android companion for BITS Vizag ECAP attendance, marks and academic schedules.">
+<title>BITS Vizag Student App • Android</title><link rel="icon" href="mark.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#0a2852;background:#f5f8fe;font:17px/1.6 system-ui,sans-serif}
+main,header,footer{width:min(1120px,92%);margin:auto}header,nav,footer{display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap}header,footer{justify-content:space-between;padding:24px 0}header strong{display:flex;align-items:center;gap:12px}a{color:#174fb7;text-underline-offset:4px;font-weight:650}
+.hero{display:grid;grid-template-columns:1.4fr 1fr;gap:32px;align-items:center;background:radial-gradient(circle at 95% 15%,#2565ac,#0a2a56 64%);color:white;border-radius:34px;padding:clamp(24px,5vw,76px);overflow:hidden}
+h1{font-size:clamp(40px,5.7vw,80px);letter-spacing:-.06em;line-height:1.02;margin:20px 0}h2{font-size:1.6rem;letter-spacing:-.04em;line-height:1.15;margin:0 0 14px}
+p{margin:0 0 22px}.hero p{color:#d3e6ff;max-width:38ch}.hero a{color:white}.hero .button{background:#ffcd61;color:#082858;padding:14px 23px;border-radius:16px;display:inline-block;text-decoration:none;margin:6px 0 18px}.button:hover{background:#ffe6ac}
+.eyebrow{font-size:13px;font-weight:750;text-transform:uppercase;letter-spacing:.12em;color:#ffce69}
+figure{margin:0;text-align:center}figure img{display:block;width:min(100%,272px);margin:auto;border:7px solid #071c3a;border-radius:28px;box-shadow:0 12px 30px #001a3c66}figcaption{font-size:13px;margin-top:14px;color:#d3e6ff}
+aside{margin:24px 0;background:#fff2d6;border-left:5px solid #edad27;padding:20px;border-radius:8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}article{background:white;border:1px solid #dce6f4;border-radius:24px;padding:clamp(18px,3vw,40px)}article img{max-width:100%;border-radius:14px}li{margin-bottom:12px}footer{font-size:15px}
+@media(max-width:740px){.hero,.grid{grid-template-columns:1fr}nav{font-size:15px}header{gap:8px}.hero{border-radius:22px}}
+</style></head><body>
+<header><strong><img src="mark.svg" width="44" height="44" alt="">BITS Vizag Student</strong><nav><a href="#install">Install</a><a href="#privacy">Privacy</a><a href="https://github.com/syantanb/bits-vizag-student-app">GitHub</a></nav></header>
+<main><section class="hero"><div><span class="eyebrow">Android 7+ · v1.2.1</span>
+<h1>Keep track of every class.</h1>
+<p>Check attendance by subject, compare reports and plan your week with the BITS Vizag Student App.</p>
+<a class="button" href="https://github.com/syantanb/bits-vizag-student-app/releases/latest/download/BITS-Vizag.apk">Download APK ↓</a><br>
+<a href="https://github.com/syantanb/bits-vizag-student-app/releases/latest">Release notes and checksum</a>
+</div><figure><img src="attendance-redesign.png" alt="Attendance chart for two synthetic subjects and a two-day trend"><figcaption>Example report · synthetic data</figcaption></figure></section>
+<aside><strong>Before signing in</strong> — The college portal uses unencrypted HTTP. Someone on the network could read your password or change your records in transit. Avoid signing in if you cannot accept this risk.</aside>
+<div class="grid"><article><h2>Attendance Guard</h2><p>Save encrypted reports on this device. Compare matching periods, switch between charts and tables, or exclude other subjects using the portal filter.</p><img src="adaptive-411.png" alt="Test screen with History, Changes and Evidence tabs"></article>
+<article><h2>Your academic calendar</h2><p>Find exam dates, class schedules, marks and assignments when ECAP supplies them. Open the portal menu for additional services.</p><strong>In 1.2.1</strong><p>Stricter identity checks, clearer sign-in warnings and new independent artwork.</p></article>
+<article id="install"><h2>Install on Android</h2><ol><li>Download the APK and compare its SHA-256 with the release checksum.</li><li>Open the file on Android 7 or later. Allow installation from your browser if prompted, then turn that permission off.</li><li>Open the app and review the HTTP warning. A working ECAP account and internet connection are required.</li></ol><p>Already using a test build? Back up Attendance Guard before switching signing identities. Removing the app loses local data.</p></article>
+<article id="privacy"><h2>Your data</h2><p>Login goes directly to ECAP. Remember login and Attendance Guard are optional. No advertising or app analytics.</p><p><a href="https://github.com/syantanb/bits-vizag-student-app/blob/main/PRIVACY.md">Privacy and deletion</a> · <a href="https://github.com/syantanb/bits-vizag-student-app/blob/main/SECURITY.md">Security</a></p><h2>Need help?</h2><p><a href="https://github.com/syantanb/bits-vizag-student-app/issues">Report an app issue</a> using fictional examples. Keep personal records and passwords private.</p></article></div></main>
+<footer>Independent student project · No college endorsement <a href="https://github.com/syantanb/bits-vizag-student-app/security/advisories/new">Report a vulnerability privately</a></footer>
+</body></html>

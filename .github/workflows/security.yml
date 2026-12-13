@@ -1,0 +1,102 @@
+name: Release checks
+on:
+  push:
+    branches: ['**']
+  release:
+    types: [published]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '40 3 * * 1'
+permissions:
+  contents: read
+jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check all fetched history
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o scan.tar.gz
+          echo '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  scan.tar.gz' | sha256sum -c -
+          tar xzf scan.tar.gz gitleaks
+          ./gitleaks git --redact=100 --log-opts=--all "$GITHUB_WORKSPACE"
+  dependencies:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec
+        with:
+          fail-on-severity: high
+  android:
+    needs: secrets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install SDK and verify Gradle wrapper
+        run: |
+          echo '2db75c40782f5e8ba1fc278a5574bab070adccb2d21ca5a6e5ed840888448046  gradle/wrapper/gradle-wrapper.jar' | sha256sum -c -
+          sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'build-tools;35.0.0'
+          echo "$ANDROID_HOME/build-tools/36.0.0" >> "$GITHUB_PATH"
+      - run: ./gradlew --no-daemon testDebugUnitTest testReleaseUnitTest lintRelease assembleRelease bundleRelease :app:releaseInventory
+      - run: python3 tools/check.py app/build/outputs/apk/release/app-release-unsigned.apk
+      - name: Synthetic browser tests
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.62.1
+          CHROMIUM="$(command -v google-chrome)" node app/src/test/ecap.spec.cjs
+      - name: Verify published release assets
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$GITHUB_REF_NAME" -p BITS-Vizag.apk -p BITS-Vizag.apk.sha256
+          echo "$(sha256sum BITS-Vizag.apk)" | diff - <(tr -d '\r' < BITS-Vizag.apk.sha256)
+          apksigner verify --print-certs BITS-Vizag.apk | grep -F 'certificate SHA-256 digest: 50f053846c0c4e1b0e85a33cdb20b706526309329d47042387d475104009fbab'
+          python3 tools/check.py BITS-Vizag.apk
+  codeql:
+    needs: secrets
+    if: github.event_name != 'pull_request'
+    strategy:
+      matrix:
+        include:
+          - language: java-kotlin
+            mode: manual
+          - language: javascript-typescript
+            mode: none
+    permissions:
+      contents: read
+      security-events: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.mode }}
+      - if: matrix.mode == 'manual'
+        run: |
+          sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
+          ./gradlew --no-daemon --no-build-cache assembleRelease
+      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3
+        with:
+          output: codeql-results
+      - run: python3 tools/check_sarif.py codeql-results
