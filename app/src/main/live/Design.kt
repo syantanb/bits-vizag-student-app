@@ -156,7 +156,7 @@ fun Segments(labels: List<String>, current: Int, enabled: Boolean = true, choose
             Row(Modifier.fillMaxWidth().padding(horizontal=18.dp,vertical=9.dp),
                 verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
                 Box(Modifier.size(48.dp).background(palette.secondaryContainer,CircleShape),contentAlignment=Alignment.Center){
-                    Image(painterResource(R.drawable.bits),"Student app icon",Modifier.size(40.dp))
+                    Image(painterResource(R.drawable.bits_vizag_crest),null,Modifier.size(40.dp))
                 }
                 Column(Modifier.weight(1f)){
                     Text("BITS VIZAG",fontWeight=FontWeight.Bold,letterSpacing=1.sp,fontSize=19.sp,lineHeight=22.sp)

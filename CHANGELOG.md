@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.2.2 · build 5
+
+- Uses the official BITS Vizag crest in the Android launcher and app header, matching the website and GitHub preview.
+
 ## 1.2.1 · build 4
 
 - Adds an explicit warning acknowledgment before ECAP login.
