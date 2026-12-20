@@ -13,3 +13,7 @@ History survives logout. Delete the history in Attendance Guard settings for you
 PDF and CSV exports can contain identifying details and grades or attendance. Share only with trusted recipients. Shared PDFs are temporarily staged in a private cache. Old copies are cleaned during later shares or by clearing app storage. Encrypted backup files require your passphrase. Delete exported copies separately wherever saved, including cloud storage or messaging apps.
 
 No advertising, analytics SDK or developer-run backend receives your data. Opening GitHub or using another app to share a file is subject to that service's policies. Report privacy concerns through [private reporting](SECURITY.md).
+
+## Developer contact
+
+For privacy questions or complaints about BITS Vizag Student App, email the developer, Baipalli Shyantan, at [syantan2005@gmail.com](mailto:syantan2005@gmail.com). Please do not include passwords or student records in your email.
