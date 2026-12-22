@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://syantanb.github.io/bits-vizag-student-app/sitemap.xml
