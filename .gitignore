@@ -41,3 +41,4 @@ captures/
 .cxx/
 __pycache__/
 .DS_Store
+.wrangler/

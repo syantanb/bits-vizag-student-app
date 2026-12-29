@@ -25,7 +25,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import android.os.Bundle
-import android.view.WindowManager
 import androidx.activity.*
 import androidx.activity.compose.*
 import androidx.compose.ui.text.input.*
@@ -57,10 +56,6 @@ class MainActivity:ComponentActivity(){
         setContent {
             val u by vm.ui.collectAsStateWithLifecycle()
             val challenge by vm.browser.challenge.collectAsStateWithLifecycle()
-            LaunchedEffect(u.signedIn,u.busy,challenge){
-                if(u.signedIn || u.busy || challenge || u.remembered) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-            }
             val prefs=remember{getSharedPreferences("appearance",MODE_PRIVATE)}
             var theme by remember { mutableIntStateOf(prefs.getInt("theme",1).coerceIn(0,2)) }
             val choose:(Int)->Unit={theme=it;prefs.edit().putInt("theme",it).apply()}
@@ -156,11 +151,6 @@ class MainActivity:ComponentActivity(){
     var id by remember(u.roll){mutableStateOf(u.roll)}
     var secret by remember{mutableStateOf("")}
     var show by remember{mutableStateOf(false)}
-    val window=(androidx.compose.ui.platform.LocalContext.current as ComponentActivity).window
-    LaunchedEffect(secret.isNotEmpty(),id.isNotEmpty(),u.busy){
-        if(secret.isNotEmpty() || id.isNotEmpty() || u.busy) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-    }
     var rememberLogin by remember(u.remembered){mutableStateOf(u.remembered)}
     val saved=u.remembered && id==u.roll && secret.isEmpty()
     var acceptsHttp by remember { mutableStateOf(false) }

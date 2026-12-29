@@ -4,6 +4,18 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class RecordsTest {
+    @Test fun cumulativeByDefaultAndManualFiltersStayEditable(){
+        assertEquals(AttendanceMode.TillNow, Ui().filter.mode)
+        for(mode in AttendanceMode.entries){
+            val manual=AttendanceFilter(mode,true,"05/2026")
+            val cumulative=manual.copy(mode=AttendanceMode.TillNow)
+            assertEquals(cumulative,manual.entering(Module.ATTENDANCE,Module.HOME))
+            assertEquals(cumulative,manual.entering(Module.MORE,Module.ATTENDANCE))
+            assertEquals(manual,manual.entering(Module.ATTENDANCE,Module.ATTENDANCE))
+            assertEquals(manual.copy(mode=AttendanceMode.Period),manual.forGuard())
+            assertEquals("Till now • Other subjects excluded",cumulative.label("",""))
+        }
+    }
     private val header=listOf("Code","Subject","Total","Attended")
     private val sample=listOf(header,listOf("X","A","2","1"),listOf("Y","B","8","8"))
     @Test fun weightedAndZero(){

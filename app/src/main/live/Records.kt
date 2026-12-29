@@ -111,8 +111,14 @@ data class Record(val rows:Table,val at:Long=System.currentTimeMillis(),val rang
     val sections:List<ProfileSection> = emptyList(), val period:GuardRange?=null, val source:String="")
 
 enum class AttendanceMode(val title:String) { Period("Period"), Monthly("Monthly"), TillNow("Till now") }
-data class AttendanceFilter(val mode:AttendanceMode=AttendanceMode.Period,val exclude:Boolean=false,
+data class AttendanceFilter(val mode:AttendanceMode=AttendanceMode.TillNow,val exclude:Boolean=false,
     val month:String=today().substring(3)){
+    fun entering(previous:Module, next:Module) =
+        if(next==Module.HOME || (next==Module.ATTENDANCE && previous!=next))
+            copy(mode=AttendanceMode.TillNow) else this
+
+    fun forGuard() = copy(mode=AttendanceMode.Period)
+
     fun label(start:String,end:String)=when(mode){
         AttendanceMode.Period->"$start – $end"
         AttendanceMode.Monthly->month

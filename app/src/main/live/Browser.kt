@@ -303,9 +303,10 @@ class PortalConnectorManager(val browser:EcapBrowserConnector) {
                 if(attendance){
                     if(p.optString("mode")!="rad"+mode.name) continue
                     if(!filtered){
-                        if(from.isBlank()) from=Regex("""(?i)current semester start date\s*:?\s*(\d{2}/\d{2}/\d{4})""").find(body)?.groupValues?.get(1).orEmpty()
+                        if(mode==AttendanceMode.Period && from.isBlank()) from=Regex("""(?i)current semester start date\s*:?\s*(\d{2}/\d{2}/\d{4})""").find(body)?.groupValues?.get(1).orEmpty()
                         if(mode==AttendanceMode.Period && !validDate(from,end)) fail("Enter the actual semester start date in DD/MM/YYYY format.")
-                        if(!browser.call("filter",params.put("from",from).put("to",end)).optBoolean("sent"))
+                        if(mode==AttendanceMode.Period) params.put("from",from).put("to",end)
+                        if(!browser.call("filter",params).optBoolean("sent"))
                             fail("Attendance filter button was not found.")
                         filtered=true
                         break

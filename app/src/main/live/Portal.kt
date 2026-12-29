@@ -66,7 +66,7 @@ class StudentPortalRepository(val connector:PortalConnectorManager,val vault:Vau
     }
     suspend fun load(u:Ui,m:Module,forceRecheck:Boolean=false):Ui {
         val settings=GuardSettings(context)
-        val guard=m==Module.ATTENDANCE && settings.enabled(u.roll)
+        val guard=m==Module.ATTENDANCE && u.filter.mode==AttendanceMode.Period && settings.enabled(u.roll)
         val repository=AttendanceGuardRepository.get(context)
         val semester=u.records[Module.PROFILE]?.rows?.firstOrNull { it.first().equals("Semester",true) }?.last().orEmpty()
         val now=today()
@@ -159,13 +159,37 @@ class StudentPortalViewModel(app:Application):AndroidViewModel(app) {
         requestedGuard=id
         if(state.value.signedIn) state.update{it.copy(page=Module.ATTENDANCE,guardOpen=true,guardFocus=id)}
     }
+    // Guard evidence requires an exact date range. Never replace a cumulative or monthly card with it.
+    private suspend fun capturePeriod(current:Ui, force:Boolean=false):Ui {
+        var period=current.copy(filter=current.filter.forGuard())
+        if(period.start.isBlank() && Module.CALENDAR in period.modules){
+            try { period=repo.load(period,Module.CALENDAR) }
+            catch(e:Problem){ if(e.status!=Status.PARSER_ERROR) throw e }
+        }
+        val saved=repo.load(period,Module.ATTENDANCE,force)
+        return if(current.filter.mode==AttendanceMode.Period) saved else current.copy(
+            status=current.status,guardStatus=saved.guardStatus,start=saved.start)
+    }
+    private suspend fun refreshAttendance(){
+        val report=repo.load(state.value,Module.ATTENDANCE)
+        if(report.filter.mode==AttendanceMode.Period || !guardSettings.enabled(report.roll)){
+            state.value=report
+            return
+        }
+        state.value=report.copy(status=Status.LOADING)
+        state.value=try {
+            withTimeoutOrNull(45_000){capturePeriod(report)}
+                ?: report.copy(guardStatus="Period report timed out. Retry in Attendance Guard.")
+        } catch(e:Problem){
+            if(e.status==Status.SESSION_EXPIRED || e.status==Status.NETWORK_ERROR) throw e
+            report.copy(guardStatus="Period report unavailable. Check the semester date in Attendance.")
+        }
+    }
     fun recheckGuard(){
         if(!state.value.live || !guardSettings.enabled(state.value.roll)) return
         runTask(Status.LOADING){
             val current=state.value
-            val synced=repo.load(current.copy(filter=AttendanceFilter(exclude=current.filter.exclude)),Module.ATTENDANCE,true)
-            state.value=if(current.filter.mode==AttendanceMode.Period) synced else current.copy(
-                status=synced.status,guardStatus=synced.guardStatus)
+            state.value=capturePeriod(current,true).copy(status=Status.VERIFIED_REAL_DATA)
         }
     }
     fun showGuard(show:Boolean){
@@ -186,10 +210,8 @@ class StudentPortalViewModel(app:Application):AndroidViewModel(app) {
         backoff=minOf(1800000L,backoff*2)
         if(guard){
             runTask(Status.LOADING){
-                val working=state.value.copy(fresh=state.value.fresh-Module.ATTENDANCE)
-                val synced=repo.load(working.copy(filter=AttendanceFilter(exclude=working.filter.exclude)),Module.ATTENDANCE)
-                state.value=if(working.filter.mode==AttendanceMode.Period) synced else working.copy(
-                    status=synced.status,guardStatus=synced.guardStatus)
+                state.update{it.copy(fresh=it.fresh-Module.ATTENDANCE)}
+                refreshAttendance()
                 backoff=60_000L
             }
         }else refreshAll()
@@ -197,7 +219,7 @@ class StudentPortalViewModel(app:Application):AndroidViewModel(app) {
     fun refreshAll(){
         if(!state.value.live) return
         runTask(Status.LOADING){
-            val targets=listOf(Module.PROFILE,Module.CALENDAR,Module.ATTENDANCE)+
+            val targets=listOf(Module.PROFILE,Module.ATTENDANCE,Module.CALENDAR)+
                 state.value.records.keys.filter{it !in listOf(Module.MARKS,Module.HISTORY,Module.BACKLOGS)}
             for(m in targets.distinct().filter{it in state.value.modules}){
                 state.update{it.copy(status=Status.LOADING,fresh=it.fresh-m)}
@@ -323,11 +345,7 @@ class StudentPortalViewModel(app:Application):AndroidViewModel(app) {
         if(guardSettings.enabled(state.value.roll)) scheduleGuard(getApplication(),true)
         if(option("launch") && Module.ATTENDANCE in state.value.modules){
             state.update{it.copy(status=Status.LOADING)}
-            if(Module.CALENDAR in state.value.modules){
-                try { state.value=repo.load(state.value,Module.CALENDAR).copy(status=Status.LOADING) }
-                catch(e:Problem){if(e.status!=Status.PARSER_ERROR) throw e}
-            }
-            state.value=repo.load(state.value,Module.ATTENDANCE)
+            refreshAttendance()
         }
     }
     fun startDate(s:String){state.update{it.copy(start=s,records=it.records-Module.ATTENDANCE,fresh=it.fresh-Module.ATTENDANCE)}}
@@ -337,7 +355,7 @@ class StudentPortalViewModel(app:Application):AndroidViewModel(app) {
             if(state.value.signedIn && m==Module.ATTENDANCE) state.update{it.copy(page=m,guardOpen=true)}
             return
         }
-        state.update { it.copy(page=m,message="",status=Status.NOT_REQUESTED,guardOpen=if(m==Module.ATTENDANCE)it.guardOpen else false) }
+        state.update { it.copy(page=m,filter=it.filter.entering(it.page,m),message="",status=Status.NOT_REQUESTED,guardOpen=if(m==Module.ATTENDANCE)it.guardOpen else false) }
         if(m==Module.MORE || m==Module.SETTINGS) return
         if(m==Module.ACADEMICS){
             if(Module.CALENDAR in state.value.modules) runTask(Status.LOADING){
@@ -362,7 +380,8 @@ class StudentPortalViewModel(app:Application):AndroidViewModel(app) {
                 try { state.value=repo.load(state.value,Module.CALENDAR).copy(status=Status.LOADING) }
                 catch(e:Problem){if(e.status!=Status.PARSER_ERROR) throw e}
             }
-            state.value=repo.load(state.value,m)
+            if(m==Module.ATTENDANCE && state.value.guardOpen) refreshAttendance()
+            else state.value=repo.load(state.value,m)
         }
     }
     fun clearCache(){

@@ -17,3 +17,5 @@ No advertising, analytics SDK or developer-run backend receives your data. Openi
 ## Developer contact
 
 For privacy questions or complaints about BITS Vizag Student App, email the developer, Baipalli Shyantan, at [syantan2005@gmail.com](mailto:syantan2005@gmail.com). Please do not include passwords or student records in your email.
+
+Android allows screenshots and screen recording. Captures can include your profile, login details or academic records. Review them before sharing and delete them separately from the app.

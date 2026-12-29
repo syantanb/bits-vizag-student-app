@@ -80,8 +80,8 @@
     return {sent:true}
   }
   if(op==='period'){
-    const mode=args.mode || 'Period'
-    const d=docs.find(d=>d.querySelector('#radPeriod') && d.querySelector('#txtFromDate'))
+    const mode=args.mode || 'TillNow'
+    const d=docs.find(d=>d.querySelector('#radPeriod') || d.querySelector('#radTillNow'))
     if(!d) return {pending:true}
     const radio=d.querySelector('#rad'+mode)
     if(!radio || radio.disabled) return {error:'mode'}
@@ -91,7 +91,7 @@
   }
   const date = (d,side)=>all('input:not([type=hidden])',d).find(e=>visible(e) &&
     [e.id,e.name,e.placeholder,e.labels?.[0]?.innerText].some(v=>new RegExp(side+'(date|dt)|date'+side+'|txt'+side+'$').test(key(v || ''))))
-  const form=docs.find(d=>d.querySelector('#radPeriod') || (date(d,'from') && date(d,'to')))
+  const form=docs.find(d=>d.querySelector('#radPeriod') || d.querySelector('#radTillNow') || (date(d,'from') && date(d,'to')))
   const tables = d=>all('table',d).filter(t=>visible(t) && !t.querySelector('table')).slice(0,40)
     .map(t=>Array.from(t.rows).filter(visible).map(r=>Array.from(r.cells).flatMap(c=>[clean(c.innerText).slice(0,240),...Array(Math.min(39,c.colSpan-1)).fill('')])))
     .filter(t=>t.length && t.length<=500 && t.every(r=>r.length<=40))
@@ -100,8 +100,8 @@
     const submit=controls.find(e=>e.ownerDocument===form && visible(e) &&
       /^(show|view|get|display|search|go|submit|generate|filter)(attendance|report|details|attendanceReport)?$/i.test(key(label(e))))
     if(!submit) return {missing:true}
-    const mode=args.mode || 'Period'
-    if(args.mode && !form.querySelector('#rad'+mode)?.checked) return {error:'mode'}
+    const mode=args.mode || (args.from && args.to ? 'Period' : 'TillNow')
+    if((args.mode || mode==='TillNow') && !form.querySelector('#rad'+mode)?.checked) return {error:'mode'}
     const box=form.querySelector('#chkexclude')
     if(typeof args.exclude==='boolean'){
       if(!box || box.disabled || box.type!=='checkbox') return {error:'exclude'}

@@ -1,5 +1,15 @@
 # Release notes
 
+## Android 1.2.4 · build 7
+
+- Home and Attendance open with **Till now** and fetch the cumulative ECAP report without requiring a semester start date.
+- Monthly, Period and Exclude other subjects remain available. Attendance Guard uses separate Period reports for dated comparisons.
+- Android screenshots and screen recording are enabled. Check captures for personal information before sharing.
+
+Install over an existing signed copy to keep your local settings and Attendance Guard history. Android 7 or later is required.
+
+ECAP uses unencrypted HTTP. Credentials, sessions and reports can be read or changed in transit.
+
 ## 1.2.2 · build 5
 
 - Uses the official BITS Vizag crest in the Android launcher and app header, matching the website and GitHub preview.
