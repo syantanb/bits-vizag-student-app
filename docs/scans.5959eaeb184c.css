@@ -1,0 +1,8 @@
+.apk-scans{margin:1.25rem 0 .8rem;padding:1.1rem 0 .6rem;border-top:1px solid var(--line);scroll-margin-top:1.5rem;text-align:left}
+.apk-scans h4{margin:0 0 .55rem;font-size:1.05rem;line-height:1.4;color:var(--ink);letter-spacing:-.02em}
+.apk-scans a{display:flex;align-items:center;justify-content:space-between;gap:.45rem .7rem;min-height:48px;padding:.7rem .9rem;margin:.45rem 0;border-radius:14px;border:1px solid var(--line);background:#3281fc0e;color:var(--ink);text-decoration:none;flex-wrap:wrap;line-height:1.4}
+.apk-scans a:hover,.apk-scans a:focus-visible{border-color:var(--cyan);background:#3281fc1a}
+.apk-scans a b{font-size:.92rem;color:var(--blue)}
+.apk-scans a em{font-style:normal;font-size:.85rem;font-variant-numeric:tabular-nums}
+.apk-scans svg{display:inline-block;width:15px;height:15px;vertical-align:-.1em;margin-left:5px;color:var(--cyan)}
+.apk-scans p{font-size:.82rem;line-height:1.55;margin:.7rem 0 0}
