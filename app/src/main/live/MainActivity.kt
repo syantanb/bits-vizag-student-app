@@ -153,35 +153,25 @@ class MainActivity:ComponentActivity(){
     var show by remember{mutableStateOf(false)}
     var rememberLogin by remember(u.remembered){mutableStateOf(u.remembered)}
     val saved=u.remembered && id==u.roll && secret.isEmpty()
-    val ready=id.isNotBlank() && (secret.isNotEmpty() || saved)
+    val ready=id.isNotBlank() && (secret.isNotBlank() || saved)
     val focus=LocalFocusManager.current
     var attempted by remember{mutableStateOf(false)}
-    var confirmLogin by remember{mutableStateOf(false)}
     val submit:()->Unit={
-        attempted=true
-        if(ready && !u.busy){
-            focus.clearFocus()
-            show=false
-            confirmLogin=true
+        if(!u.busy){
+            attempted=!ready
+            if(ready){
+                focus.clearFocus()
+                show=false
+                val pass=if(saved) vm.saved()?.getString("secret").orEmpty() else secret
+                if(saved && pass.isBlank()) vm.forgetUnavailableLogin() else vm.login(id,pass,rememberLogin)
+                secret=""
+            }
         }
     }
-    if(confirmLogin) AlertDialog(
-        onDismissRequest={confirmLogin=false},
-        title={Text("Connect to ECAP?")},
-        text={Text("The college uses unencrypted HTTP. Others on the network could read your password or change records.")},
-        dismissButton={TextButton({confirmLogin=false}){Text("Cancel")}},
-        confirmButton={Button({
-            confirmLogin=false
-            attempted=false
-            val pass=if(saved) vm.saved()?.getString("secret").orEmpty() else secret
-            if(saved && pass.isBlank()) vm.forgetUnavailableLogin() else vm.login(id,pass,rememberLogin)
-            secret=""
-        },enabled=ready && !u.busy){Text("Continue")}}
-    )
     CampusBanner("BITS Vizag","Baba Institute of Technology and Sciences","VISAKHAPATNAM")
     Panel {
         Text("Sign in to ECAP",style=type.headlineLarge,fontWeight=FontWeight.Bold)
-        Text("Independent student app • Sign in with your own ECAP account.",style=type.bodyMedium,color=palette.onSurfaceVariant)
+        Text("ECAP uses unencrypted HTTP. Others on the network could read your login details.",style=type.bodyMedium,color=palette.onSurfaceVariant)
         OutlinedTextField(id,{id=it.trim().uppercase(java.util.Locale.ROOT)},Modifier.fillMaxWidth(),enabled=!u.busy,label={Text("Roll number")},singleLine=true,isError=attempted && id.isBlank(),
             shape=control,keyboardOptions=KeyboardOptions(capitalization=KeyboardCapitalization.Characters,imeAction=ImeAction.Next),
             keyboardActions=KeyboardActions(onNext={focus.moveFocus(FocusDirection.Down)}),leadingIcon={Icon(Icons.Outlined.Badge,null)})

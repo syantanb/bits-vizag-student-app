@@ -1,5 +1,10 @@
 # Release notes
 
+## Android 1.2.6 · build 9
+
+- Sign in, Retry and the keyboard Done key now start ECAP login directly with valid input. The HTTP notice is inline, with no pop-up or acknowledgment required.
+- The college still uses unencrypted HTTP. Anyone on the same network may be able to read or change login details and records.
+
 ## Android 1.2.5 · build 8
 
 - Home and Attendance automatically request **Till now** from ECAP. You can still choose Monthly, Period and Exclude other subjects.
