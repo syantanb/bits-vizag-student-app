@@ -8,10 +8,10 @@ Check attendance, grades and schedules from your own BITS Vizag ECAP account on 
 
 | Android 7.0+ | iPhone · iOS 17+ |
 |:---:|:---:|
-| **Android 1.2.2** | **Ocean Edition 2.0 (5)** |
-| [**Download APK ↓**](https://github.com/syantanb/bits-vizag-student-app/releases/download/v1.2.2/BITS-Vizag.apk) | [**Download IPA ↓**](https://github.com/syantanb/bits-vizag-student-app/releases/download/ios-v2.0/BITS-Vizag-iOS-Unsigned.ipa) |
-| Signed APK · [SHA-256](https://github.com/syantanb/bits-vizag-student-app/releases/download/v1.2.2/BITS-Vizag.apk.sha256) | Unsigned IPA · [SHA-256](https://github.com/syantanb/bits-vizag-student-app/releases/download/ios-v2.0/BITS-Vizag-iOS-Unsigned.ipa.sha256) |
-| [Android release notes](https://github.com/syantanb/bits-vizag-student-app/releases/tag/v1.2.2) | [iOS release notes](https://github.com/syantanb/bits-vizag-student-app/releases/tag/ios-v2.0) |
+| **Android 1.2.5** | **Ocean Edition 2.0 (5)** |
+| [**Download APK ↓**](https://github.com/syantanb/bits-vizag-student-app/releases/download/v1.2.5/BITS-Vizag.apk) | [**Download IPA ↓**](https://github.com/syantanb/bits-vizag-student-app/releases/download/ios-v2.0/BITS-Vizag-iOS-Unsigned.ipa) |
+| Signed APK · [SHA-256](https://github.com/syantanb/bits-vizag-student-app/releases/download/v1.2.5/BITS-Vizag.apk.sha256) | Unsigned IPA · [SHA-256](https://github.com/syantanb/bits-vizag-student-app/releases/download/ios-v2.0/BITS-Vizag-iOS-Unsigned.ipa.sha256) |
+| [Android release notes](https://github.com/syantanb/bits-vizag-student-app/releases/tag/v1.2.5) | [iOS release notes](https://github.com/syantanb/bits-vizag-student-app/releases/tag/ios-v2.0) |
 
 [![Add to AltStore](docs/add-to-altstore.svg)](https://syantanb.github.io/bits-vizag-student-app/#altstore)
 
@@ -32,7 +32,7 @@ Both Android previews show test fixtures with fictional data.
 
 ## Install on Android
 
-1. Download the [APK](https://github.com/syantanb/bits-vizag-student-app/releases/download/v1.2.2/BITS-Vizag.apk) and its [checksum](https://github.com/syantanb/bits-vizag-student-app/releases/download/v1.2.2/BITS-Vizag.apk.sha256). From the download folder, run `sha256sum -c BITS-Vizag.apk.sha256` or compare the output of PowerShell `Get-FileHash -Algorithm SHA256 .\BITS-Vizag.apk` with the checksum.
+1. Download the [APK](https://github.com/syantanb/bits-vizag-student-app/releases/download/v1.2.5/BITS-Vizag.apk) and its [checksum](https://github.com/syantanb/bits-vizag-student-app/releases/download/v1.2.5/BITS-Vizag.apk.sha256). From the download folder, run `sha256sum -c BITS-Vizag.apk.sha256` or compare the output of PowerShell `Get-FileHash -Algorithm SHA256 .\BITS-Vizag.apk` with the checksum.
 2. Open the verified file on Android 7 or newer. If prompted, allow installation from that source and turn the permission off afterward.
 3. Use an updated Android System WebView and an internet connection. Back up Attendance Guard before removing a test build. Different signing certificates block in-place updates. Encrypted export and restore require Android 8 or later.
 
