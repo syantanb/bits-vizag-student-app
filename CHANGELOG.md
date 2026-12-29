@@ -1,5 +1,16 @@
 # Release notes
 
+## Android 1.2.5 · build 8
+
+- Home and Attendance automatically request **Till now** from ECAP. You can still choose Monthly, Period and Exclude other subjects.
+- The sign-in page has a simpler layout. Tap Sign in to review the connection notice and choose Continue or Cancel. The HTTP checkbox is gone.
+- You can take screenshots and record your screen. Check captures for private information before sharing.
+- Attendance Guard continues to use dated Period reports for history and comparison.
+
+Install over your existing signed app to keep your settings and Attendance Guard history. Android 7 or later is required.
+
+The college portal uses unencrypted HTTP. Others on the network may read or change credentials, sessions and records.
+
 ## Android 1.2.4 · build 7
 
 - Home and Attendance open with **Till now** and fetch the cumulative ECAP report without requiring a semester start date.

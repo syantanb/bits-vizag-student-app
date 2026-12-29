@@ -153,21 +153,31 @@ class MainActivity:ComponentActivity(){
     var show by remember{mutableStateOf(false)}
     var rememberLogin by remember(u.remembered){mutableStateOf(u.remembered)}
     val saved=u.remembered && id==u.roll && secret.isEmpty()
-    var acceptsHttp by remember { mutableStateOf(false) }
-    val ready=acceptsHttp && id.isNotBlank() && (secret.isNotEmpty() || saved)
+    val ready=id.isNotBlank() && (secret.isNotEmpty() || saved)
     val focus=LocalFocusManager.current
     var attempted by remember{mutableStateOf(false)}
+    var confirmLogin by remember{mutableStateOf(false)}
     val submit:()->Unit={
         attempted=true
         if(ready && !u.busy){
             focus.clearFocus()
-            val pass=if(saved) vm.saved()?.getString("secret").orEmpty() else secret
-            attempted=false
-            if(saved && pass.isBlank()) vm.forgetUnavailableLogin() else vm.login(id,pass,rememberLogin)
             show=false
-            secret=""
+            confirmLogin=true
         }
     }
+    if(confirmLogin) AlertDialog(
+        onDismissRequest={confirmLogin=false},
+        title={Text("Connect to ECAP?")},
+        text={Text("The college uses unencrypted HTTP. Others on the network could read your password or change records.")},
+        dismissButton={TextButton({confirmLogin=false}){Text("Cancel")}},
+        confirmButton={Button({
+            confirmLogin=false
+            attempted=false
+            val pass=if(saved) vm.saved()?.getString("secret").orEmpty() else secret
+            if(saved && pass.isBlank()) vm.forgetUnavailableLogin() else vm.login(id,pass,rememberLogin)
+            secret=""
+        },enabled=ready && !u.busy){Text("Continue")}}
+    )
     CampusBanner("BITS Vizag","Baba Institute of Technology and Sciences","VISAKHAPATNAM")
     Panel {
         Text("Sign in to ECAP",style=type.headlineLarge,fontWeight=FontWeight.Bold)
@@ -190,22 +200,7 @@ class MainActivity:ComponentActivity(){
         AnimatedVisibility(rememberLogin){
             Text("Saves encrypted credentials on this device. An internet connection is required.",style=type.bodySmall,color=palette.onSurfaceVariant)
         }
-        Surface(color=if(palette.surface.luminance()>.5) Color(0xFFFFF6DF) else Color(0xFF402F13),
-            contentColor=if(palette.surface.luminance()>.5) Color(0xFF634100) else Color(0xFFFFDE9C),shape=control){
-            Row(Modifier.padding(13.dp),horizontalArrangement=Arrangement.spacedBy(10.dp)){
-                Icon(Icons.Outlined.WarningAmber,null,Modifier.size(21.dp))
-                Column(verticalArrangement=Arrangement.spacedBy(4.dp)){
-                    Text("ECAP uses unencrypted HTTP",style=type.labelLarge,letterSpacing=0.sp)
-                    Text("Others on the network could read your password or alter records. Even a trusted network cannot guarantee privacy. Ask the college for HTTPS.",style=type.bodySmall,letterSpacing=0.sp)
-                }
-            }
-        }
-        Row(Modifier.fillMaxWidth().clip(control).clickable(enabled=!u.busy){acceptsHttp=!acceptsHttp},
-            verticalAlignment=Alignment.CenterVertically){
-            Checkbox(acceptsHttp,null,Modifier.padding(end=10.dp).heightIn(min=48.dp),enabled=!u.busy)
-            Text("I understand the risk of signing in over HTTP.",style=type.bodyMedium)
-        }
-        if(attempted && !ready) Text(if(!acceptsHttp) "Review the HTTP warning before signing in." else "Enter your roll number and password to continue.",color=palette.error,style=type.bodyMedium)
+        if(attempted && !ready) Text("Enter your roll number and password to continue.",color=palette.error,style=type.bodyMedium)
         if(u.busy || u.message.isNotBlank()) StatusLine(u)
         PrimaryAction(if(u.message.isBlank()) "Sign in to ECAP" else "Retry sign in",Icons.AutoMirrored.Outlined.ArrowForward,!u.busy,submit)
         if(u.busy) TextButton({vm.exit(false)}){Text("Cancel")}
