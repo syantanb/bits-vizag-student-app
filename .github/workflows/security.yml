@@ -97,7 +97,7 @@ jobs:
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;35.0.0'
           ./gradlew --no-daemon --no-build-cache assembleRelease
-      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
         with:
           output: codeql-results
       - run: python3 tools/check_sarif.py codeql-results
